@@ -1,15 +1,6 @@
-import {
-	createFolder as saveFolder,
-	createNote as saveNote,
-	createTag as saveTag,
-	deleteFolder as removeFolder,
-	deleteNote as removeNote,
-	getDashboardData,
-	getNoteHistory,
-	renameFolder as updateFolder,
-	restoreNoteVersion,
-	updateNote as saveNoteChanges
-} from '$lib/repository/storage.js';
+import { Folder } from '$lib/models/folder.js';
+import { Note } from '$lib/models/note.js';
+import { Tag } from '$lib/models/tag.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 function messageFor(error: unknown): string {
@@ -93,13 +84,19 @@ function parseQuickCommand(value: string, folders: { id: string; name: string }[
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
-	const dashboard = locals.user
-		? await getDashboardData(locals.pb, locals.user.id)
-		: { notes: [], folders: [], tags: [] };
+	if (!locals.user) return { note: [], folders: [], tags: [] };
+
+	const userId = locals.user.id;
+	const [folders, tags] = await Promise.all([
+		Folder.findAllByUser(locals.pb, userId),
+		Tag.findAllByUser(locals.pb, userId)
+	]);
+	const notes = await Note.findAllByUser(locals.pb, userId, tags);
+
 	return {
-		note: dashboard.notes,
-		folders: dashboard.folders,
-		tags: dashboard.tags
+		note: notes.map((note) => note.toObject()),
+		folders: folders.map((folder) => folder.toObject()),
+		tags: tags.map((tag) => tag.toObject())
 	};
 };
 
@@ -114,9 +111,7 @@ export const actions: Actions = {
 		try {
 			const folders =
 				desc.startsWith('/') && /\/folder\b/i.test(desc)
-					? await locals.pb.collection('folders').getFullList<{ id: string; name: string }>({
-							filter: locals.pb.filter('user = {:userId}', { userId: locals.user.id })
-						})
+					? await Folder.findAllByUser(locals.pb, locals.user.id)
 					: [];
 			command = parseQuickCommand(desc, folders);
 		} catch (error) {
@@ -128,30 +123,29 @@ export const actions: Actions = {
 				let folderId = command.targetFolderId ?? formValue(formData, 'folder');
 				let tagInput = formValue(formData, 'tags');
 				if (command.folderName) {
-					const folder = await saveFolder(locals.pb, locals.user.id, command.folderName);
+					const folder = await Folder.create(locals.pb, locals.user.id, command.folderName);
 					folderId = folder.id;
 				}
 				for (const name of command.tagNames) {
-					const tag = await saveTag(locals.pb, locals.user.id, name);
+					const tag = await Tag.findOrCreate(locals.pb, locals.user.id, name);
 					tagInput = [tagInput, tag.name].filter(Boolean).join(', ');
 				}
 
 				if (!command.content) return { success: true, command: true };
-				if (!title) title = 'Untitled note';
+				if (!title) title = Note.DEFAULT_TITLE;
 				desc = command.content;
-				await saveNote(locals.pb, locals.user.id, { title, desc }, folderId, tagInput);
+				await Note.create(locals.pb, locals.user.id, { title, desc }, folderId, tagInput);
 				return { success: true, command: true };
 			} catch (error) {
 				return { success: false, message: messageFor(error) };
 			}
 		}
 
-		if (!title && !desc) return { success: false, message: 'Catatan tidak boleh kosong.' };
-		if (!title) title = 'Untitled note';
-		if (!desc) desc = 'A thought captured just now.';
+		if (!title) title = Note.DEFAULT_TITLE;
+		if (!desc) desc = Note.DEFAULT_DESC;
 
 		try {
-			await saveNote(
+			await Note.create(
 				locals.pb,
 				locals.user.id,
 				{ title, desc },
@@ -173,14 +167,14 @@ export const actions: Actions = {
 		let desc = formValue(formData, 'desc');
 		if (!id) return { success: false, message: 'ID catatan tidak ditemukan.' };
 		if (!title && !desc) return { success: false, message: 'Catatan tidak boleh kosong.' };
-		if (!title) title = 'Untitled note';
-		if (!desc) desc = 'A thought captured just now.';
+		if (!title) title = Note.DEFAULT_TITLE;
+		if (!desc) desc = Note.DEFAULT_DESC;
 
 		try {
-			await saveNoteChanges(
+			const note = await Note.findById(locals.pb, locals.user.id, id);
+			await note.update(
 				locals.pb,
 				locals.user.id,
-				id,
 				{ title, desc },
 				formValue(formData, 'folder'),
 				formValue(formData, 'tags')
@@ -197,7 +191,8 @@ export const actions: Actions = {
 		if (!id) return { success: false, message: 'ID catatan tidak ditemukan.' };
 
 		try {
-			await removeNote(locals.pb, id);
+			const note = await Note.findById(locals.pb, locals.user.id, id);
+			await note.delete(locals.pb);
 			return { success: true };
 		} catch (error) {
 			return { success: false, message: messageFor(error) };
@@ -207,12 +202,12 @@ export const actions: Actions = {
 	createFolder: async ({ request, locals }) => {
 		if (!locals.user) return { success: false, message: 'Harap login terlebih dahulu.' };
 		const name = formValue(await request.formData(), 'name');
-		if (!name || name.length > 100) {
+		if (!Folder.isValidName(name)) {
 			return { success: false, message: 'Nama folder wajib diisi dan maksimal 100 karakter.' };
 		}
 
 		try {
-			const folder = await saveFolder(locals.pb, locals.user.id, name);
+			const folder = await Folder.create(locals.pb, locals.user.id, name);
 			return { success: true, folderId: folder.id };
 		} catch (error) {
 			return { success: false, message: messageFor(error) };
@@ -224,12 +219,13 @@ export const actions: Actions = {
 		const formData = await request.formData();
 		const id = formValue(formData, 'id');
 		const name = formValue(formData, 'name');
-		if (!id || !name || name.length > 100) {
+		if (!id || !Folder.isValidName(name)) {
 			return { success: false, message: 'Nama folder wajib diisi dan maksimal 100 karakter.' };
 		}
 
 		try {
-			await updateFolder(locals.pb, locals.user.id, id, name);
+			const folder = await Folder.findById(locals.pb, locals.user.id, id);
+			await folder.rename(locals.pb, name);
 			return { success: true };
 		} catch (error) {
 			return { success: false, message: messageFor(error) };
@@ -242,7 +238,8 @@ export const actions: Actions = {
 		if (!id) return { success: false, message: 'ID folder tidak ditemukan.' };
 
 		try {
-			await removeFolder(locals.pb, locals.user.id, id);
+			const folder = await Folder.findById(locals.pb, locals.user.id, id);
+			await folder.delete(locals.pb);
 			return { success: true };
 		} catch (error) {
 			return { success: false, message: messageFor(error) };
@@ -255,7 +252,9 @@ export const actions: Actions = {
 		if (!noteId) return { success: false, message: 'ID catatan tidak ditemukan.' };
 
 		try {
-			return { success: true, versions: await getNoteHistory(locals.pb, locals.user.id, noteId) };
+			const note = await Note.findById(locals.pb, locals.user.id, noteId);
+			const versions = await note.getHistory(locals.pb);
+			return { success: true, versions: versions.map((version) => version.toObject()) };
 		} catch (error) {
 			return { success: false, message: messageFor(error) };
 		}
@@ -271,10 +270,10 @@ export const actions: Actions = {
 		}
 
 		try {
-			await restoreNoteVersion(
+			const note = await Note.findById(locals.pb, locals.user.id, noteId);
+			await note.restoreVersion(
 				locals.pb,
 				locals.user.id,
-				noteId,
 				versionId,
 				formValue(formData, 'folder'),
 				formValue(formData, 'tags')

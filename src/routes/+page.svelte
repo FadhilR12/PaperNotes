@@ -17,9 +17,9 @@
 	let commandQuery = $state<string | null>(null);
 	let commandSuggestionStart = $state(-1);
 	const quickCommands = [
-		{ command: '/newFolder', description: 'Create a folder and optionally save a note inside it' },
-		{ command: '/Folder', description: 'Save a note in an existing folder' },
-		{ command: '/tags', description: 'Create or reuse a tag for an optional note' }
+		{ command: '/newFolder', description: 'Buat folder dan simpan catatan di dalamnya (opsional)' },
+		{ command: '/Folder', description: 'Simpan catatan ke folder yang sudah ada' },
+		{ command: '/tags', description: 'Buat atau gunakan tag untuk catatan (opsional)' }
 	];
 	let commandSuggestions = $derived.by(() => {
 		if (suggestionDismissed || commandQuery === null) return [];
@@ -215,9 +215,9 @@
 	{/if}
 
 	<section aria-labelledby="capture-title">
-		<p class="text-sm font-semibold text-muted">Your space</p>
+		<p class="text-sm font-semibold text-muted">Ruang kamu</p>
 		<h1 class="mt-2 text-2xl leading-tight font-bold sm:text-4xl" id="capture-title">
-			Write Your Idea before it slips away.
+			Tulis idemu sebelum terlupakan.
 		</h1>
 		<form
 			method="POST"
@@ -270,36 +270,36 @@
 			id="quick-note-form"
 		>
 			<div class:hidden={!isActive}>
-				<label class="sr-only" for="note-title">Note title</label>
+				<label class="sr-only" for="note-title">Judul catatan</label>
 				<input
 					class="w-full border-0 bg-transparent text-xl font-bold outline-none placeholder:text-[#9a9b9d] sm:text-2xl"
 					id="note-title"
 					name="title"
 					type="text"
-					placeholder="Title"
+					placeholder="Judul"
 				/>
 				<div class="my-5 border-t border-line"></div>
 			</div>
 			<div class:hidden={isActive}>
-				<label class="sr-only" for="note-trigger">Take a note</label>
+				<label class="sr-only" for="note-trigger">Tulis catatan</label>
 				<input
 					onclick={() => (isActive = true)}
 					class="h-8 w-full cursor-text border-0 bg-transparent px-2 text-base outline-none placeholder:text-[#75777a] sm:text-lg"
 					id="note-trigger"
 					type="text"
-					placeholder="Take a note..."
+					placeholder="Tulis catatan..."
 					autocomplete="off"
 				/>
 			</div>
 			<div class:hidden={!isActive}>
-				<label class="sr-only" for="note-content">Note content</label>
+				<label class="sr-only" for="note-content">Isi catatan</label>
 				<textarea
 					bind:this={descriptionInput}
 					bind:value={descriptionDraft}
 					class="min-h-44 w-full resize-y border-0 bg-transparent text-base leading-7 outline-none placeholder:text-[#75777a] sm:min-h-52 sm:text-lg sm:leading-8"
 					id="note-content"
 					name="desc"
-					placeholder="Start writing..."
+					placeholder="Mulai menulis..."
 					aria-autocomplete="list"
 					aria-controls="quick-command-suggestions"
 					aria-activedescendant={commandSuggestions.length
@@ -312,7 +312,7 @@
 						class="mt-2 overflow-hidden rounded-xl border border-line bg-paper shadow-lift"
 						id="quick-command-suggestions"
 						role="listbox"
-						aria-label="Quick commands"
+						aria-label="Perintah cepat"
 					>
 						{#each commandSuggestions as item, index}
 							<button
@@ -344,20 +344,20 @@
 							id="note-folder"
 							name="folder"
 						>
-							<option value="">No folder</option>
+							<option value="">Tanpa folder</option>
 							{#each data.folders as folder}
 								<option value={folder.id}>{folder.name}</option>
 							{/each}
 						</select>
 					</label>
 					<label class="text-xs font-semibold text-muted" for="note-tags"
-						>Tags (comma separated)
+						>Tag (pisahkan dengan koma)
 						<input
 							class="mt-1 block w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm font-normal text-ink"
 							id="note-tags"
 							name="tags"
 							maxlength="520"
-							placeholder="study, ideas"
+							placeholder="belajar, ide"
 						/>
 					</label>
 				</div>
@@ -370,14 +370,14 @@
 					onclick={closeCapture}
 					disabled={isClosingCapture}
 					class="inline-flex h-10 cursor-pointer items-center rounded-lg px-4 text-sm font-bold text-muted transition hover:bg-soft hover:text-ink"
-					type="button">Close</button
+					type="button">Tutup</button
 				>
 			</div>
 		</form>
 	</section>
 
 	<div class="mt-10 grid gap-8 lg:grid-cols-[230px_minmax(0,1fr)]">
-		<aside aria-label="Note folders">
+		<aside aria-label="Folder catatan">
 			<section aria-labelledby="folders-title">
 				<h2 class="mb-3 text-sm font-bold tracking-wide text-muted" id="folders-title">
 					All Your Folders
@@ -391,7 +391,7 @@
 						onclick={() => (selectedFolder = '')}
 						type="button"
 					>
-						<span>All notes</span><span>{data.note.length}</span>
+						<span>Semua catatan</span><span>{data.note.length}</span>
 					</button>
 					{#each data.folders as folder}
 						<div class="flex items-center gap-1">
@@ -415,7 +415,7 @@
 										name="name"
 										bind:value={folderNameDraft}
 										maxlength="100"
-										aria-label="Folder name"
+										aria-label="Nama folder"
 										required
 										onkeydown={(event) => {
 											if (event.key === 'Escape') {
@@ -428,7 +428,7 @@
 											if (form?.checkValidity()) form.requestSubmit();
 										}}
 									/>
-									<button class="sr-only" type="submit">Save folder name</button>
+									<button class="sr-only" type="submit">Simpan nama folder</button>
 								</form>
 							{:else}
 								<button
@@ -447,7 +447,7 @@
 								<details class="relative" data-folder-menu>
 									<summary
 										class="grid h-8 w-8 cursor-pointer list-none place-items-center rounded-full text-muted transition hover:bg-soft"
-										aria-label="Manage {folder.name}"
+										aria-label="Kelola {folder.name}"
 									>
 										<span class="material-symbols-outlined text-lg" aria-hidden="true"
 											>more_horiz</span
@@ -468,7 +468,7 @@
 										>
 											<input type="hidden" name="id" value={folder.id} />
 											<label class="text-xs font-semibold text-muted" for="folder-{folder.id}"
-												>Rename folder</label
+												>Ganti nama folder</label
 											>
 											<input
 												class="mt-1 w-full rounded-lg border border-line px-2 py-1.5 text-sm"
@@ -480,7 +480,7 @@
 											/>
 											<button
 												class="mt-2 cursor-pointer rounded px-1 py-1 text-sm font-semibold text-ink transition hover:bg-soft"
-												type="submit">Save name</button
+												type="submit">Simpan nama</button
 											>
 										</form>
 										<form
@@ -497,7 +497,7 @@
 											<input type="hidden" name="id" value={folder.id} />
 											<button
 												class="cursor-pointer rounded px-1 py-1 text-sm font-semibold text-[#ba1a1a] transition hover:bg-[#ffdad6]"
-												type="submit">Delete folder</button
+												type="submit">Hapus folder</button
 											>
 										</form>
 									</div>
@@ -512,7 +512,7 @@
 					method="POST"
 					action="?/createFolder"
 					use:enhance={({ formData }) => {
-						formData.set('name', 'New Notes');
+						formData.set('name', 'Folder Baru');
 						return async ({ result, update }) => {
 							await update();
 							if (
@@ -527,7 +527,7 @@
 								folderNameDraft =
 									data.folders.find((folder: { id: string; name: string }) => {
 										return folder.id === folderId;
-									})?.name ?? 'New Notes';
+									})?.name ?? 'Folder Baru';
 								await tick();
 								folderNameInput?.focus();
 								folderNameInput?.select();
@@ -535,11 +535,12 @@
 						};
 					}}
 				>
-					<input type="hidden" name="name" value="New Notes" />
+					<input type="hidden" name="name" value="Folder Baru" />
 					<button
 						class="flex h-10 w-full cursor-pointer items-center gap-2 rounded-lg border border-line bg-paper px-3 text-sm font-semibold text-muted transition hover:border-ink hover:bg-soft hover:text-ink"
 						type="submit"
-						><span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>New folder</button
+						><span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>Folder
+						baru</button
 					>
 				</form>
 			</section>
@@ -548,8 +549,8 @@
 		<section class="min-w-0" aria-labelledby="notes-title">
 			<div class="mb-5 flex items-end justify-between">
 				<div>
-					<p class="text-sm font-semibold text-muted">Recent thoughts</p>
-					<h2 class="mt-1 text-2xl font-bold" id="notes-title">Your notes</h2>
+					<p class="text-sm font-semibold text-muted">Pemikiran terbaru</p>
+					<h2 class="mt-1 text-2xl font-bold" id="notes-title">Catatan kamu</h2>
 				</div>
 				<span class="text-sm font-medium text-muted">{notes.length} notes</span>
 			</div>
@@ -560,7 +561,7 @@
 						class="scrollbar-hidden flex touch-pan-y gap-2 overflow-x-auto py-1 select-none {tagDragActive
 							? 'cursor-grabbing'
 							: 'cursor-grab'}"
-						aria-label="Tags"
+						aria-label="Tag"
 						role="group"
 						onpointerdown={startTagDrag}
 						onpointermove={moveTagDrag}
@@ -591,7 +592,7 @@
 								class="absolute inset-0 z-0 cursor-pointer rounded-2xl"
 								onclick={() => openNote(note)}
 								type="button"
-								aria-label="Open note: {note.title}"
+								aria-label="Buka catatan: {note.title}"
 							></button>
 							<div class="pointer-events-none relative z-10">
 								<h3 class="text-base leading-snug font-bold sm:text-lg">{note.title}</h3>
@@ -627,8 +628,8 @@
 			{:else}
 				<p class="py-16 text-center text-muted" id="empty-state">
 					{data.note.length
-						? 'No notes match these filters.'
-						: 'No notes yet. Write your first note above.'}
+						? 'Tidak ada catatan yang cocok dengan filter ini.'
+						: 'Belum ada catatan. Tulis catatan pertamamu di atas.'}
 				</p>
 			{/if}
 		</section>

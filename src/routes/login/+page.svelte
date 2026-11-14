@@ -9,7 +9,7 @@
 	<a
 		class="inline-flex items-center gap-2.5 self-start"
 		href="index.html"
-		aria-label="PaperNotes home"
+		aria-label="Beranda PaperNotes"
 	>
 		<span class="grid h-9 w-9 place-items-center rounded-lg bg-[#1e2022]" aria-hidden="true"
 			><svg class="h-6 w-6" viewBox="0 0 100 100" fill="none"
@@ -46,8 +46,8 @@
 		<span class="text-lg font-bold">PaperNotes</span>
 	</a>
 	<div class="mt-12">
-		<p class="text-sm font-semibold text-muted">Welcome back</p>
-		<h1 class="mt-2 text-3xl font-bold">Log in to PaperNotes</h1>
+		<p class="text-sm font-semibold text-muted">Selamat datang kembali</p>
+		<h1 class="mt-2 text-3xl font-bold">Masuk ke PaperNotes</h1>
 		<!-- BUG 2: form error not show -->
 		{#if form?.message}
 			<p class="mt-7 rounded-md bg-[#ba1a1a]/10 p-5 text-[16px] font-medium text-[#ba1a1a]">
@@ -81,7 +81,7 @@
 					id="email"
 					name="email"
 					type="email"
-					placeholder="you@example.com"
+					placeholder="kamu@contoh.com"
 					autocomplete="email"
 					value={form?.data.email ?? ''}
 				/>
@@ -91,7 +91,7 @@
 					class="block text-sm font-semibold {form?.errors?.password
 						? 'text-[#ba1a1a]'
 						: 'text-black'}"
-					for="password">Password</label
+					for="password">Kata sandi</label
 				><input
 					class="mt-2 h-12 {form?.errors?.password
 						? 'border-[#ba1a1a]'
@@ -99,19 +99,19 @@
 					id="password"
 					name="password"
 					type="password"
-					placeholder="Your password"
+					placeholder="Kata sandi kamu"
 					autocomplete="current-password"
 				/>
 			</div>
 			<button
 				class="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#2f312f] px-5 text-sm font-bold text-white transition hover:bg-[#1e2022] active:scale-[0.98]"
-				type="submit">Log in</button
+				type="submit">Masuk</button
 			>
 		</form>
 		<p class="mt-7 text-center text-sm text-muted">
-			New to PaperNotes? <a
+			Baru di PaperNotes? <a
 				class="font-bold text-ink underline decoration-line underline-offset-4"
-				href="/signup">Create an account</a
+				href="/signup">Buat akun</a
 			>
 		</p>
 	</div>

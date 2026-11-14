@@ -1,25 +1,25 @@
 import { z } from 'zod';
 
 export const userSchema = z.object({
-	name: z.string().trim().min(1, 'Please complete all fields before submitting'),
+	name: z.string().trim().min(1, 'Lengkapi semua kolom sebelum mengirim.'),
 	email: z
 		.string()
 		.trim()
-		.min(1, 'Please complete all fields before submitting')
-		.email('Invalid email format'),
+		.min(1, 'Lengkapi semua kolom sebelum mengirim.')
+		.email('Format email tidak valid.'),
 	password: z
 		.string()
 		.trim()
-		.nonempty('Please complete all fields before submitting')
-		.min(8, 'Password must be at least 8 characters long.'),
-	terms: z.literal('on', 'You must agree to the terms and conditions.')
+		.nonempty('Lengkapi semua kolom sebelum mengirim.')
+		.min(8, 'Kata sandi minimal 8 karakter.'),
+	terms: z.literal('on', 'Kamu harus menyetujui syarat dan ketentuan.')
 });
 
 export const userLoginSchema = z.object({
 	email: z
 		.string()
 		.trim()
-		.min(1, 'Please complete all fields before submitting')
-		.email('Invalid email format'),
-	password: z.string().trim().nonempty('Please complete all fields before submitting')
+		.min(1, 'Lengkapi semua kolom sebelum mengirim.')
+		.email('Format email tidak valid.'),
+	password: z.string().trim().nonempty('Lengkapi semua kolom sebelum mengirim.')
 });

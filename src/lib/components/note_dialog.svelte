@@ -168,23 +168,23 @@
 		<div class="p-5 sm:p-6">
 			<form id="update-note-form" method="POST" action="?/update" onsubmit={preventUpdateSubmit}>
 				<input type="hidden" name="id" value={selectedNote.id} />
-				<label class="sr-only" for="modal-note-title">Note title</label>
+				<label class="sr-only" for="modal-note-title">Judul catatan</label>
 				<input
 					class="w-full cursor-text border-0 bg-transparent text-xl font-bold outline-none placeholder:text-[#9a9b9d] sm:text-2xl"
 					id="modal-note-title"
 					name="title"
 					bind:value={selectedNote.title}
 					type="text"
-					placeholder="Title"
+					placeholder="Judul"
 				/>
 				<div class="my-5 border-t border-line"></div>
-				<label class="sr-only" for="modal-note-content">Note content</label>
+				<label class="sr-only" for="modal-note-content">Isi catatan</label>
 				<textarea
 					class="min-h-44 w-full cursor-text resize-y border-0 bg-transparent text-base leading-7 outline-none placeholder:text-[#75777a] sm:min-h-52 sm:text-lg sm:leading-8"
 					id="modal-note-content"
 					name="desc"
 					bind:value={selectedNote.desc}
-					placeholder="Start writing..."></textarea>
+					placeholder="Mulai menulis..."></textarea>
 				<div class="mt-4 grid gap-3 sm:grid-cols-2">
 					<label class="text-xs font-semibold text-muted" for="modal-note-folder"
 						>Folder
@@ -194,14 +194,14 @@
 							name="folder"
 							bind:value={selectedNote.folder_id}
 						>
-							<option value="">No folder</option>
+							<option value="">Tanpa folder</option>
 							{#each folders as folder}
 								<option value={folder.id}>{folder.name}</option>
 							{/each}
 						</select>
 					</label>
 					<label class="text-xs font-semibold text-muted" for="modal-note-tags"
-						>Tags (comma separated)
+						>Tag (pisahkan dengan koma)
 						<input
 							class="mt-1 block w-full cursor-text rounded-lg border border-line bg-paper px-3 py-2 text-sm font-normal text-ink transition focus:border-ink focus:outline-none"
 							id="modal-note-tags"
@@ -225,8 +225,8 @@
 					<button
 						class="grid h-10 w-10 cursor-pointer place-items-center rounded-full text-[#ba1a1a] transition hover:bg-[#ffdad6]"
 						type="submit"
-						aria-label="Delete note"
-						title="Delete note"
+						aria-label="Hapus catatan"
+						title="Hapus catatan"
 						><span class="material-symbols-outlined text-xl" aria-hidden="true">delete</span
 						></button
 					>
@@ -237,20 +237,20 @@
 						onclick={loadHistory}
 						type="button"
 					>
-						{historyLoading ? 'Loading...' : 'Version history'}
+						{historyLoading ? 'Memuat...' : 'Riwayat versi'}
 					</button>
 					<button
 						onclick={close}
 						disabled={isSaving}
 						class="inline-flex h-10 cursor-pointer items-center rounded-lg px-3 text-sm font-bold text-muted transition hover:bg-soft hover:text-ink"
-						type="button">Close</button
+						type="button">Tutup</button
 					>
 				</div>
 			</div>
 
 			{#if historyOpen}
 				<section class="mt-4 border-t border-line pt-4" aria-labelledby="history-title">
-					<h2 class="text-sm font-bold" id="history-title">Previous versions (up to 3)</h2>
+					<h2 class="text-sm font-bold" id="history-title">Versi sebelumnya (maks. 3)</h2>
 					{#if versions.length}
 						<ul class="mt-3 max-h-56 space-y-2 overflow-y-auto">
 							{#each versions as version}
@@ -263,13 +263,13 @@
 									<button
 										class="shrink-0 cursor-pointer rounded px-2 py-1 text-xs font-bold text-ink underline transition hover:bg-paper"
 										onclick={() => restoreVersion(version.id)}
-										type="button">Restore</button
+										type="button">Pulihkan</button
 									>
 								</li>
 							{/each}
 						</ul>
 					{:else}
-						<p class="mt-2 text-sm text-muted">No previous versions yet.</p>
+						<p class="mt-2 text-sm text-muted">Belum ada versi sebelumnya.</p>
 					{/if}
 				</section>
 			{/if}

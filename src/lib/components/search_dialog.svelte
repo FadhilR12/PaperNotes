@@ -40,13 +40,13 @@
 >
 	<div class="p-5 sm:p-6">
 		<div class="flex items-center justify-between">
-			<h2 class="text-xl font-bold">Search notes</h2>
+			<h2 class="text-xl font-bold">Cari catatan</h2>
 			<button
 				onclick={close}
 				class="grid h-9 w-9 cursor-pointer place-items-center rounded-full text-muted transition hover:bg-soft"
 				id="close-search"
 				type="button"
-				aria-label="Close search"
+				aria-label="Tutup pencarian"
 				><span class="material-symbols-outlined text-xl" aria-hidden="true">close</span></button
 			>
 		</div>
@@ -57,7 +57,7 @@
 				class="min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-[#75777a]"
 				id="note-search"
 				type="search"
-				placeholder="Search your notes..."
+				placeholder="Cari catatanmu..."
 				autocomplete="off"
 			/></label
 		>
@@ -76,7 +76,7 @@
 				>
 			{/each}
 			{#if filteredData.length === 0}
-				<p class="px-3 py-6 text-center text-sm text-muted">No matching notes found.</p>
+				<p class="px-3 py-6 text-center text-sm text-muted">Tidak ada catatan yang cocok.</p>
 			{/if}
 		</div>
 	</div>

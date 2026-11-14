@@ -2,7 +2,6 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import SearchDialog from './search_dialog.svelte';
-	import { getInitials } from '$lib/repository/utils.js';
 	import type { Folder, Note, User } from '$lib/repository/type.js';
 
 	let searchDialog: SearchDialog;
@@ -12,6 +11,16 @@
 	let notes: Note[] = $derived(data.note);
 	let folders: Folder[] = $derived(data.folders);
 	let user: User = $derived(data.user);
+
+	function getInitials(name: string): string {
+		if (!name) return 'U';
+		return name
+			.split(' ')
+			.map((part) => part[0])
+			.join('')
+			.substring(0, 2)
+			.toUpperCase();
+	}
 
 	function handleOpen() {
 		menuOpen = true;
@@ -26,7 +35,7 @@
 
 <header class="border-b border-line bg-canvas/95">
 	<div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-		<a class="flex items-center gap-2.5" href="/" aria-label="PaperNotes home">
+		<a class="flex items-center gap-2.5" href="/" aria-label="Beranda PaperNotes">
 			<span class="grid h-9 w-9 place-items-center rounded-lg bg-[#1e2022]" aria-hidden="true"
 				><svg class="h-6 w-6" viewBox="0 0 100 100" fill="none">
 					<path
@@ -72,7 +81,7 @@
 				onclick={() => searchDialog.open()}
 				type="button"
 				><span class="material-symbols-outlined text-xl" aria-hidden="true">search</span><span
-					class="hidden sm:inline">Search</span
+					class="hidden sm:inline">Cari</span
 				></button
 			>
 			<div class="relative">
@@ -84,7 +93,7 @@
 					class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[#e3e2e0] bg-soft text-sm font-bold transition hover:bg-[#e3e2e0]"
 					id="account-toggle"
 					type="button"
-					aria-label="Open account menu for Riandy N."
+					aria-label="Buka menu akun {user.name}"
 					aria-expanded="false">{getInitials(user.name)}</button
 				>
 				<div
@@ -108,8 +117,8 @@
 						<span class="material-symbols-outlined text-xl text-muted" aria-hidden="true"
 							>workspaces</span
 						><span
-							><span class="block text-xs text-muted">Workspace</span><span
-								class="block text-sm font-semibold">Personal</span
+							><span class="block text-xs text-muted">Ruang kerja</span><span
+								class="block text-sm font-semibold">Pribadi</span
 							></span
 						>
 					</div>
@@ -120,8 +129,8 @@
 							id="logout-button"
 							type="submit"
 							role="menuitem"
-							><span class="material-symbols-outlined text-xl" aria-hidden="true">logout</span>Log
-							out</button
+							><span class="material-symbols-outlined text-xl" aria-hidden="true">logout</span
+							>Keluar</button
 						>
 					</form>
 				</div>

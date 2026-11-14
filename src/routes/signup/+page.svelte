@@ -9,7 +9,7 @@
 	<a
 		class="inline-flex items-center gap-2.5 self-start"
 		href="index.html"
-		aria-label="PaperNotes home"
+		aria-label="Beranda PaperNotes"
 	>
 		<span class="grid h-9 w-9 place-items-center rounded-lg bg-[#1e2022]" aria-hidden="true"
 			><svg class="h-6 w-6" viewBox="0 0 100 100" fill="none"
@@ -46,8 +46,8 @@
 		<span class="text-lg font-bold">PaperNotes</span>
 	</a>
 	<div class="mt-12">
-		<p class="text-sm font-semibold text-muted">Start writing</p>
-		<h1 class="mt-2 text-3xl font-bold">Create your account</h1>
+		<p class="text-sm font-semibold text-muted">Mulai menulis</p>
+		<h1 class="mt-2 text-3xl font-bold">Buat akunmu</h1>
 		{#if form?.message}
 			<p class="mt-7 rounded-md bg-[#ba1a1a]/10 p-5 text-[16px] font-medium text-[#ba1a1a]">
 				{form.message}
@@ -57,7 +57,7 @@
 			<div>
 				<label
 					class="block text-sm font-semibold {form?.errors?.name ? 'text-[#ba1a1a]' : 'text-black'}"
-					for="name">Your name</label
+					for="name">Nama kamu</label
 				><input
 					class="mt-2 h-12 w-full rounded-lg border {form?.errors?.name
 						? 'border-[#ba1a1a]'
@@ -65,7 +65,7 @@
 					id="name"
 					name="name"
 					type="text"
-					placeholder="How should we call you?"
+					placeholder="Kami harus memanggilmu siapa?"
 					autocomplete="name"
 					value={form?.data?.name ?? ''}
 				/>
@@ -83,7 +83,7 @@
 					id="email"
 					name="email"
 					type="email"
-					placeholder="you@example.com"
+					placeholder="kamu@contoh.com"
 					autocomplete="email"
 					value={form?.data?.email ?? ''}
 				/>
@@ -93,7 +93,7 @@
 					class="block text-sm font-semibold {form?.errors?.password
 						? 'text-[#ba1a1a]'
 						: 'text-black'}"
-					for="password">Password</label
+					for="password">Kata sandi</label
 				><input
 					class="mt-2 h-12 w-full rounded-lg border {form?.errors?.password
 						? 'border-[#ba1a1a]'
@@ -101,7 +101,7 @@
 					id="password"
 					name="password"
 					type="password"
-					placeholder="At least 8 characters"
+					placeholder="Minimal 8 karakter"
 					autocomplete="new-password"
 				/>
 			</div>
@@ -114,26 +114,26 @@
 					name="terms"
 					type="checkbox"
 				/><span
-					>I agree to the <a
+					>Saya menyetujui <a
 						class="font-semibold text-ink underline decoration-line underline-offset-4"
-						href="/terms">terms</a
+						href="/terms">syarat layanan</a
 					>
-					and
+					dan
 					<a
 						class="font-semibold text-ink underline decoration-line underline-offset-4"
-						href="/privacy">privacy policy</a
+						href="/privacy">kebijakan privasi</a
 					>.</span
 				></label
 			>
 			<button
 				class="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-[#2f312f] px-5 text-sm font-bold text-white transition hover:bg-[#1e2022] active:scale-[0.98]"
-				type="submit">Create account</button
+				type="submit">Buat akun</button
 			>
 		</form>
 		<p class="mt-7 text-center text-sm text-muted">
-			Already have an account? <a
+			Sudah punya akun? <a
 				class="font-bold text-ink underline decoration-line underline-offset-4"
-				href="/login">Log in</a
+				href="/login">Masuk</a
 			>
 		</p>
 	</div>

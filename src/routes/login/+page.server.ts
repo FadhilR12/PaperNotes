@@ -1,7 +1,7 @@
 // src/routes/login/+page.server.ts
-import { error, fail, redirect } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import { userLoginSchema } from '$lib/validation/user.js';
-import { login } from '$lib/repository/auth.js';
+import { User } from '$lib/models/user.js';
 import type { Actions } from './$types.js';
 
 export const actions: Actions = {
@@ -20,10 +20,7 @@ export const actions: Actions = {
 		}
 		const { email, password } = result.data;
 
-		const output = await login(locals.pb, cookies, {
-			email,
-			password
-		});
+		const output = await new User(locals.pb, cookies).login({ email, password });
 		if (output.success) {
 			redirect(303, '/');
 		}
@@ -38,7 +35,7 @@ export const actions: Actions = {
 
 		return fail(401, {
 			data: { email },
-			message: 'Invalid email or password',
+			message: 'Email atau kata sandi salah.',
 			errors: undefined
 		});
 	}

@@ -1,0 +1,100 @@
+<diagram program="umletino" version="15.1"><zoom_level>11</zoom_level><element><id>UMLClass</id><coordinates><x>33</x><y>0</y><w>363</w><h>308</h></coordinates><panel_attributes>Folder
+--
++MAX_NAME_LENGTH: number {static} = 100
++id: string
++user: string
++name: string
++created_at: string
+--
++fromRecord(record): Folder {static}
++isValidName(name: string): boolean {static}
++findAllByUser(pb, userId): Folder[] {static}
++findById(pb, userId, id): Folder {static}
++create(pb, userId, name): Folder {static}
++rename(pb, name: string): void
++delete(pb): void
++toObject(): FolderData</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>506</x><y>0</y><w>528</w><h>407</h></coordinates><panel_attributes>Note
+--
++DEFAULT_TITLE: string {static}
++DEFAULT_DESC: string {static}
++id: string
++user: string
++title: string
++desc: string
++created_at: string
++folder_id: string
++tags: Tag[]
+--
+-resolveFolderId(pb, userId, folderId): string {static}
++findAllByUser(pb, userId, tags: Tag[]): Note[] {static}
++findById(pb, userId, id): Note {static}
++create(pb, userId, data, folderId, tagInput): Note {static}
++update(pb, userId, data, folderId, tagInput): void
++delete(pb): void
++getHistory(pb): NoteVersion[]
++restoreVersion(pb, userId, versionId, folderId, tagInput): void
++toObject(): NoteData</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>1144</x><y>0</y><w>517</w><h>341</h></coordinates><panel_attributes>Tag
+--
++MAX_TAGS: number {static} = 10
++MAX_LENGTH: number {static} = 50
++id: string
++name: string
+--
++fromRecord(record): Tag {static}
++normalizeName(name: string): string {static}
++parseNames(input: string): string[] {static}
++findAllByUser(pb, userId): Tag[] {static}
++findByUserGroupedByNote(pb, userId, tags): Map {static}
++findOrCreate(pb, userId, name): Tag {static}
++syncForNote(pb, userId, noteId, names): void {static}
++deleteIfUnused(pb): void
++toObject(): TagData</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>506</x><y>528</y><w>528</w><h>308</h></coordinates><panel_attributes>NoteVersion
+--
++MAX_VERSIONS: number {static} = 3
++id: string
++note_id: string
++title: string
++desc: string
++created_at: string
+--
++fromRecord(record): NoteVersion {static}
++createSnapshot(pb, noteId, title, desc): NoteVersion {static}
++pruneOld(pb, noteId): void {static}
++findByNote(pb, noteId): NoteVersion[] {static}
++findById(pb, noteId, versionId): NoteVersion {static}
++toObject(): NoteVersionData</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>33</x><y>528</y><w>396</w><h>374</h></coordinates><panel_attributes>User
+--
++COOKIE_NAME: string {static} = 'pb_auth'
++MAX_AGE: number {static}
+-pb: PocketBase
+-cookies: Cookies
+--
++isLoggedIn: boolean «get»
++record: RecordModel «get»
++register(input: RegisterInput): AuthResult
++login(input: AuthenticateInput): AuthResult
++logout(): void
++refresh(): boolean
++loadSession(): void
+-saveSession(): void</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>506</x><y>990</y><w>528</w><h>165</h></coordinates><panel_attributes>PocketBase
+«library»
+--
++authStore: AuthStore
+--
++collection(name: string): RecordService
++filter(expr: string, params): string</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>1144</x><y>990</y><w>517</w><h>121</h></coordinates><panel_attributes>PocketBaseFactory
+--
++DEFAULT_URL: string {static}
+--
++create(): PocketBase {static}</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>385</x><y>132</y><w>143</w><h>55</h></coordinates><panel_attributes>lt=-
+m1=0..*
+m2=0..1
+berada di</panel_attributes><additional_attributes>110;20;10;20</additional_attributes></element><element><id>Relation</id><coordinates><x>1023</x><y>132</y><w>143</w><h>55</h></coordinates><panel_attributes>lt=-
+m1=0..*
+m2=0..*
+memiliki</panel_attributes><additional_attributes>10;20;110;20</additional_attributes></element><element><id>Relation</id><coordinates><x>759</x><y>396</y><w>77</w><h>154</h></coordinates><panel_attributes>lt=&lt;&lt;&lt;&lt;&lt;-
+m1=1
+m2=0..3
+riwayat</panel_attributes><additional_attributes>10;10;10;120</additional_attributes></element><element><id>Relation</id><coordinates><x>220</x><y>891</y><w>308</w><h>198</h></coordinates><panel_attributes>lt=&lt;.
+«uses»</panel_attributes><additional_attributes>260;160;10;160;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>1023</x><y>1034</y><w>143</w><h>44</h></coordinates><panel_attributes>lt=&lt;.
+«creates»</panel_attributes><additional_attributes>10;20;110;20</additional_attributes></element></diagram>
