@@ -1,0 +1,47 @@
+---
+title: UC-10 Meninjau dan Memulihkan Versi Catatan
+config:
+  themeCSS: ".actor-line { stroke-dasharray: 6 4; }"
+---
+sequenceDiagram
+    autonumber
+    actor Pengguna as Pengguna
+    participant D as «boundary»<br/>NoteDialog<br/>note_dialog.svelte
+    participant C as «control»<br/>DashboardAction<br/>+page.server.ts
+    participant NT as «entity»<br/>Note
+    participant NV as «entity»<br/>NoteVersion
+    participant PB as «database»<br/>PocketBase
+    Note over Pengguna,PB: Meninjau riwayat
+    Pengguna->>D: Menekan tombol "Riwayat versi"
+    D->>D: loadHistory()
+    D->>C: history(formData)
+    C->>NT: findById(pb, userId, id)
+    NT-->>C: Note
+    C->>NT: getHistory(pb)
+    NT->>NV: findByNote(pb, noteId)
+    NV->>PB: collection("note_versions").getList(1, 3, options)
+    PB-->>NV: records
+    NV-->>NT: NoteVersion[]
+    NT-->>C: NoteVersion[]
+    C->>NV: toObject()
+    C-->>D: { success: true, versions }
+    D->>D: Menampilkan panel "Versi sebelumnya (maks. 3)"
+    Note over Pengguna,PB: Memulihkan versi
+    Pengguna->>D: Menekan tombol "Pulihkan"
+    D->>D: restoreVersion(versionId)
+    D->>C: restoreVersion(formData)
+    C->>NT: findById(pb, userId, id)
+    NT-->>C: Note
+    C->>NT: restoreVersion(pb, userId, versionId, folderId, tagInput)
+    NT->>NV: findById(pb, noteId, versionId)
+    NV->>PB: collection("note_versions").getOne(versionId)
+    PB-->>NV: record
+    NV-->>NT: NoteVersion
+    NT->>NT: update(pb, userId, data, folderId, tagInput)
+    NT->>PB: collection("notes").update(id, data)
+    NT->>NV: createSnapshot(pb, noteId, title, desc)
+    NT->>NV: pruneOld(pb, noteId)
+    NT-->>C: selesai
+    C-->>D: { success: true }
+    D->>D: closeWithoutSaving()
+    D->>C: load()

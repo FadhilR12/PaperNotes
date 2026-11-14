@@ -1,0 +1,51 @@
+---
+title: UC-09 Mengelompokkan Catatan (Folder & Tag)
+config:
+  themeCSS: ".actor-line { stroke-dasharray: 6 4; }"
+---
+sequenceDiagram
+    autonumber
+    actor Pengguna as Pengguna
+    participant UI as «boundary»<br/>DashboardPage<br/>+page.svelte
+    participant C as «control»<br/>DashboardAction<br/>+page.server.ts
+    participant FD as «entity»<br/>Folder
+    participant PB as «database»<br/>PocketBase
+    Note over Pengguna,PB: Membuat folder
+    Pengguna->>UI: Menekan tombol "Folder baru"
+    UI->>C: createFolder(formData)
+    C->>FD: isValidName(name)
+    C->>FD: create(pb, userId, name)
+    FD->>FD: findAllByUser(pb, userId)
+    FD->>PB: collection("folders").create(data)
+    PB-->>FD: record
+    FD-->>C: Folder
+    C-->>UI: { success: true, folderId }
+    UI->>UI: Mengaktifkan mode ganti nama (renamingFolderId)
+    Note over Pengguna,PB: Mengganti nama folder
+    Pengguna->>UI: Mengetik nama baru dan menekan Enter
+    UI->>C: renameFolder(formData)
+    C->>FD: isValidName(name)
+    C->>FD: findById(pb, userId, id)
+    FD->>PB: collection("folders").getOne(id)
+    PB-->>FD: record
+    FD-->>C: Folder
+    C->>FD: rename(pb, name)
+    FD->>PB: collection("folders").update(id, data)
+    C-->>UI: { success: true }
+    Note over Pengguna,PB: Menghapus folder
+    Pengguna->>UI: Memilih "Hapus folder" pada menu folder
+    UI->>C: deleteFolder(formData)
+    C->>FD: findById(pb, userId, id)
+    FD-->>C: Folder
+    C->>FD: delete(pb)
+    FD->>PB: collection("notes").getFullList(filter)
+    FD->>PB: collection("notes").update(id, { folder: "" })
+    FD->>PB: collection("folders").delete(id)
+    C-->>UI: { success: true }
+    UI->>C: load()
+    C-->>UI: { note, folders, tags }
+    Note over Pengguna,PB: Menyaring catatan
+    Pengguna->>UI: Menekan folder pada sidebar
+    UI->>UI: Menyaring catatan (selectedFolder)
+    Pengguna->>UI: Menekan chip tag
+    UI->>UI: Menyaring catatan (selectedTag)

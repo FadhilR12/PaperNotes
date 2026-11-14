@@ -1,0 +1,36 @@
+---
+title: UC-01 Registrasi Akun Pengguna
+config:
+  themeCSS: ".actor-line { stroke-dasharray: 6 4; }"
+---
+sequenceDiagram
+    autonumber
+    actor Pengguna as Pengguna
+    participant UI as «boundary»<br/>RegisterPage<br/>signup/+page.svelte
+    participant C as «control»<br/>SignupAction<br/>signup/+page.server.ts
+    participant V as «control»<br/>userSchema<br/>validation/user.ts
+    participant US as «entity»<br/>User
+    participant PB as «database»<br/>PocketBase
+    Pengguna->>UI: Mengisi nama, email, kata sandi<br/>dan mencentang persetujuan
+    Pengguna->>UI: Menekan tombol "Buat akun"
+    UI->>C: create(formData)
+    C->>V: safeParse(values)
+    V-->>C: result
+    alt validasi gagal
+      C-->>UI: fail(400, message, errors)
+      UI->>UI: Menampilkan pesan error
+    else validasi berhasil
+      C->>US: register(input)
+      US->>PB: collection("users").create(data)
+      PB-->>US: record
+      US->>PB: collection("users").authWithPassword(email, password)
+      PB-->>US: token & record
+      US->>US: saveSession()
+      US-->>C: AuthResult
+      alt registrasi gagal (email sudah dipakai)
+        C-->>UI: fail(500, message)
+        UI->>UI: Menampilkan pesan error
+      else registrasi berhasil
+        C-->>UI: redirect(303, "/")
+      end
+    end

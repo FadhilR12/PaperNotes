@@ -1,0 +1,29 @@
+---
+title: UC-07 Menghapus Catatan
+config:
+  themeCSS: ".actor-line { stroke-dasharray: 6 4; }"
+---
+sequenceDiagram
+    autonumber
+    actor Pengguna as Pengguna
+    participant D as «boundary»<br/>NoteDialog<br/>note_dialog.svelte
+    participant C as «control»<br/>DashboardAction<br/>+page.server.ts
+    participant NT as «entity»<br/>Note
+    participant PB as «database»<br/>PocketBase
+    participant UI as «boundary»<br/>DashboardPage<br/>+page.svelte
+    Pengguna->>D: Menekan ikon "Hapus catatan"
+    D->>D: handleSubmit(event)
+    D->>C: delete(formData)
+    C->>NT: findById(pb, userId, id)
+    NT->>PB: collection("notes").getOne(id)
+    PB-->>NT: record
+    NT-->>C: Note
+    C->>NT: delete(pb)
+    NT->>PB: collection("notes").delete(id)
+    PB-->>NT: selesai
+    NT-->>C: selesai
+    C-->>D: { success: true }
+    D->>D: closeWithoutSaving()
+    D->>C: load()
+    C-->>UI: { note, folders, tags }
+    UI->>UI: Menghapus kartu catatan dari daftar

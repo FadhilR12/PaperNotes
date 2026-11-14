@@ -1,0 +1,23 @@
+---
+title: UC-08 Menemukan Catatan (Pencarian)
+config:
+  themeCSS: ".actor-line { stroke-dasharray: 6 4; }"
+---
+sequenceDiagram
+    autonumber
+    actor Pengguna as Pengguna
+    participant N as «boundary»<br/>Navbar<br/>navbar.svelte
+    participant S as «boundary»<br/>SearchDialog<br/>search_dialog.svelte
+    participant D as «boundary»<br/>NoteDialog<br/>note_dialog.svelte
+    Pengguna->>N: Menekan tombol "Cari"
+    N->>S: open()
+    Pengguna->>S: Mengetik kata kunci
+    S->>S: Memfilter judul, isi, dan tag (filteredData)
+    alt hasil ditemukan
+      S->>S: Menampilkan daftar hasil
+      Pengguna->>S: Memilih salah satu catatan
+      S->>S: close()
+      S->>D: open(note, availableFolders)
+    else tidak ada hasil
+      S->>S: Menampilkan "Tidak ada catatan yang cocok."
+    end
