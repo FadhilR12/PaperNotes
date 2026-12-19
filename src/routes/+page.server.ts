@@ -14,7 +14,34 @@ function formValue(formData: FormData, key: string): string {
 	return typeof value === 'string' ? value.trim() : '';
 }
 
-function parseQuickCommand(value: string, folders: { id: string; name: string }[]) {
+type FolderOption = { id: string; name: string };
+
+/**
+ * Mencari folder yang namanya menjadi awalan argumen `/Folder`.
+ * Nama terpanjang dicek lebih dulu agar "Kuliah S2" tidak tertangkap sebagai "Kuliah".
+ */
+function findFolderByPrefix(argument: string, folders: FolderOption[]): FolderOption | undefined {
+	return [...folders]
+		.sort((left, right) => right.name.length - left.name.length)
+		.find((candidate) => {
+			const prefix = argument.slice(0, candidate.name.length);
+			return (
+				prefix.toLowerCase() === candidate.name.toLowerCase() &&
+				(argument.length === candidate.name.length || /\s/.test(argument[candidate.name.length]))
+			);
+		});
+}
+
+/** Memisahkan kata pertama (nama folder/tag) dari sisa teks yang menjadi isi catatan. */
+function splitNameAndContent(argument: string): { name: string; content: string } {
+	const separator = argument.search(/\s/);
+	return {
+		name: separator === -1 ? argument : argument.slice(0, separator),
+		content: separator === -1 ? '' : argument.slice(separator).trim()
+	};
+}
+
+function parseQuickCommand(value: string, folders: FolderOption[]) {
 	if (!value.startsWith('/')) return null;
 	const commandPattern = /\/(folder|newFolder|tags)\b/gi;
 	const matches = [...value.matchAll(commandPattern)];
@@ -33,16 +60,7 @@ function parseQuickCommand(value: string, folders: { id: string; name: string }[
 		const type = match[1].toLowerCase();
 
 		if (type === 'folder') {
-			const folder = [...folders]
-				.sort((left, right) => right.name.length - left.name.length)
-				.find((candidate) => {
-					const prefix = argument.slice(0, candidate.name.length);
-					return (
-						prefix.toLowerCase() === candidate.name.toLowerCase() &&
-						(argument.length === candidate.name.length ||
-							/\s/.test(argument[candidate.name.length]))
-					);
-				});
+			const folder = findFolderByPrefix(argument, folders);
 			if (!folder) {
 				contents.push(value.slice(commandStart, end).trim());
 				continue;
@@ -56,9 +74,7 @@ function parseQuickCommand(value: string, folders: { id: string; name: string }[
 			continue;
 		}
 
-		const separator = argument.search(/\s/);
-		const name = separator === -1 ? argument : argument.slice(0, separator);
-		const content = separator === -1 ? '' : argument.slice(separator).trim();
+		const { name, content } = splitNameAndContent(argument);
 
 		if (!name) {
 			throw new Error(
