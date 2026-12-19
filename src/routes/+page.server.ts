@@ -123,6 +123,7 @@ export const actions: Actions = {
 		const formData = await request.formData();
 		let title = formValue(formData, 'title');
 		let desc = formValue(formData, 'desc');
+		if (!title && !desc) return { success: false, message: 'Catatan tidak boleh kosong.' };
 		let command: ReturnType<typeof parseQuickCommand> = null;
 		try {
 			const folders =
