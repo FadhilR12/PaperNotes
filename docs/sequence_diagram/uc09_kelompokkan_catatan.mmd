@@ -5,47 +5,54 @@ config:
 ---
 sequenceDiagram
     autonumber
-    actor Pengguna as Pengguna
-    participant UI as «boundary»<br/>DashboardPage<br/>+page.svelte
-    participant C as «control»<br/>DashboardAction<br/>+page.server.ts
-    participant FD as «entity»<br/>Folder
-    participant PB as «database»<br/>PocketBase
-    Note over Pengguna,PB: Membuat folder
-    Pengguna->>UI: Menekan tombol "Folder baru"
-    UI->>C: createFolder(formData)
-    C->>FD: isValidName(name)
-    C->>FD: create(pb, userId, name)
+    participant PS as +page.server.ts
+    participant FD as Folder
+    participant TG as Tag
+    participant NT as Note
+    Note over PS: Prasyarat: pengguna sudah login
+    rect rgb(245, 245, 245)
+    Note over PS,NT: Membuat folder
+    PS->>PS: createFolder(request)
+    PS->>FD: isValidName(name)
+    FD-->>PS: boolean
+    PS->>FD: create(pb, userId, name)
     FD->>FD: findAllByUser(pb, userId)
-    FD->>PB: collection("folders").create(data)
-    PB-->>FD: record
-    FD-->>C: Folder
-    C-->>UI: { success: true, folderId }
-    UI->>UI: Mengaktifkan mode ganti nama (renamingFolderId)
-    Note over Pengguna,PB: Mengganti nama folder
-    Pengguna->>UI: Mengetik nama baru dan menekan Enter
-    UI->>C: renameFolder(formData)
-    C->>FD: isValidName(name)
-    C->>FD: findById(pb, userId, id)
-    FD->>PB: collection("folders").getOne(id)
-    PB-->>FD: record
-    FD-->>C: Folder
-    C->>FD: rename(pb, name)
-    FD->>PB: collection("folders").update(id, data)
-    C-->>UI: { success: true }
-    Note over Pengguna,PB: Menghapus folder
-    Pengguna->>UI: Memilih "Hapus folder" pada menu folder
-    UI->>C: deleteFolder(formData)
-    C->>FD: findById(pb, userId, id)
-    FD-->>C: Folder
-    C->>FD: delete(pb)
-    FD->>PB: collection("notes").getFullList(filter)
-    FD->>PB: collection("notes").update(id, { folder: "" })
-    FD->>PB: collection("folders").delete(id)
-    C-->>UI: { success: true }
-    UI->>C: load()
-    C-->>UI: { note, folders, tags }
-    Note over Pengguna,PB: Menyaring catatan
-    Pengguna->>UI: Menekan folder pada sidebar
-    UI->>UI: Menyaring catatan (selectedFolder)
-    Pengguna->>UI: Menekan chip tag
-    UI->>UI: Menyaring catatan (selectedTag)
+    FD-->>PS: Folder
+    end
+    rect rgb(245, 245, 245)
+    Note over PS,NT: Mengganti nama folder
+    PS->>PS: renameFolder(request)
+    PS->>FD: isValidName(name)
+    FD-->>PS: boolean
+    PS->>FD: findById(pb, userId, id)
+    FD-->>PS: Folder
+    PS->>FD: rename(pb, name)
+    FD-->>PS: void
+    end
+    rect rgb(245, 245, 245)
+    Note over PS,NT: Menghapus folder (catatan di dalamnya dilepas dari folder)
+    PS->>PS: deleteFolder(request)
+    PS->>FD: findById(pb, userId, id)
+    FD-->>PS: Folder
+    PS->>FD: delete(pb)
+    FD-->>PS: void
+    end
+    Note over PS,NT: Memuat data untuk menyaring catatan per folder dan tag
+    PS->>PS: load()
+    par
+      PS->>FD: findAllByUser(pb, userId)
+      FD-->>PS: Folder[]
+    and
+      PS->>TG: findAllByUser(pb, userId)
+      TG-->>PS: Tag[]
+    end
+    PS->>NT: findAllByUser(pb, userId, tags)
+    NT->>TG: findByUserGroupedByNote(pb, userId, tags)
+    TG-->>NT: Map
+    NT-->>PS: Note[]
+    PS->>NT: toObject()
+    NT-->>PS: NoteData[]
+    PS->>FD: toObject()
+    FD-->>PS: FolderData[]
+    PS->>TG: toObject()
+    TG-->>PS: TagData[]

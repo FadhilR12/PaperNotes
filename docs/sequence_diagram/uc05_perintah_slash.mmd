@@ -5,38 +5,49 @@ config:
 ---
 sequenceDiagram
     autonumber
-    actor Pengguna as Pengguna
-    participant UI as «boundary»<br/>DashboardPage<br/>+page.svelte
-    participant C as «control»<br/>DashboardAction<br/>+page.server.ts
-    participant FD as «entity»<br/>Folder
-    participant TG as «entity»<br/>Tag
-    participant NT as «entity»<br/>Note
-    participant PB as «database»<br/>PocketBase
-    Pengguna->>UI: Mengetik "/" pada isi catatan
-    UI->>UI: updateCommandSuggestions()
-    Pengguna->>UI: Memilih perintah (/newFolder, /Folder, /tags)
-    UI->>UI: selectQuickCommand(command)
-    Pengguna->>UI: Mengetik argumen dan isi catatan
-    Pengguna->>UI: Menekan tombol "Tutup"
-    UI->>UI: closeCapture()
-    UI->>C: create(formData)
-    C->>FD: findAllByUser(pb, userId)
-    FD-->>C: Folder[]
-    C->>C: parseQuickCommand(value, folders)
-    C->>FD: create(pb, userId, name)
-    FD->>PB: collection("folders").create(data)
-    PB-->>FD: record
-    FD-->>C: Folder
-    C->>TG: findOrCreate(pb, userId, name)
-    TG->>PB: collection("tags").create(data)
-    PB-->>TG: record
-    TG-->>C: Tag
-    C->>NT: create(pb, userId, data, folderId, tagInput)
-    NT->>PB: collection("notes").create(data)
-    NT->>TG: syncForNote(pb, userId, noteId, names)
-    TG->>PB: collection("note_tags").create(data)
-    NT-->>C: Note
-    C-->>UI: { success: true, command: true }
-    UI->>C: load()
-    C-->>UI: { note, folders, tags }
-    UI->>UI: Menampilkan folder/tag baru<br/>dan catatan terkait
+    participant PS as +page.server.ts
+    participant FD as Folder
+    participant TG as Tag
+    participant NT as Note
+    Note over PS: Prasyarat: pengguna sudah login
+    PS->>PS: create(request)
+    opt perintah /Folder
+      PS->>FD: findAllByUser(pb, userId)
+      FD-->>PS: Folder[]
+    end
+    PS->>PS: parseQuickCommand(value, folders)
+    opt perintah /newFolder
+      PS->>FD: create(pb, userId, name)
+      FD-->>PS: Folder
+    end
+    opt perintah /tags
+      PS->>TG: findOrCreate(pb, userId, name)
+      TG-->>PS: Tag
+    end
+    opt ada isi catatan setelah perintah
+      PS->>NT: create(pb, userId, data, folderId, tagInput)
+      NT->>TG: parseNames(input)
+      TG-->>NT: string[]
+      NT->>NT: resolveFolderId(pb, userId, folderId)
+      NT->>TG: syncForNote(pb, userId, noteId, names)
+    TG-->>NT: void
+      NT-->>PS: Note
+    end
+    PS->>PS: load()
+    par
+      PS->>FD: findAllByUser(pb, userId)
+      FD-->>PS: Folder[]
+    and
+      PS->>TG: findAllByUser(pb, userId)
+      TG-->>PS: Tag[]
+    end
+    PS->>NT: findAllByUser(pb, userId, tags)
+    NT->>TG: findByUserGroupedByNote(pb, userId, tags)
+    TG-->>NT: Map
+    NT-->>PS: Note[]
+    PS->>NT: toObject()
+    NT-->>PS: NoteData[]
+    PS->>FD: toObject()
+    FD-->>PS: FolderData[]
+    PS->>TG: toObject()
+    TG-->>PS: TagData[]

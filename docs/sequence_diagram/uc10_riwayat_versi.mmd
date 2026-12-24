@@ -5,43 +5,61 @@ config:
 ---
 sequenceDiagram
     autonumber
-    actor Pengguna as Pengguna
-    participant D as «boundary»<br/>NoteDialog<br/>note_dialog.svelte
-    participant C as «control»<br/>DashboardAction<br/>+page.server.ts
-    participant NT as «entity»<br/>Note
-    participant NV as «entity»<br/>NoteVersion
-    participant PB as «database»<br/>PocketBase
-    Note over Pengguna,PB: Meninjau riwayat
-    Pengguna->>D: Menekan tombol "Riwayat versi"
-    D->>D: loadHistory()
-    D->>C: history(formData)
-    C->>NT: findById(pb, userId, id)
-    NT-->>C: Note
-    C->>NT: getHistory(pb)
+    participant PS as +page.server.ts
+    participant NT as Note
+    participant NV as NoteVersion
+    participant TG as Tag
+    participant FD as Folder
+    Note over PS: Prasyarat: pengguna sudah login
+    rect rgb(245, 245, 245)
+    Note over PS,FD: Meninjau riwayat versi
+    PS->>PS: history(request)
+    PS->>NT: findById(pb, userId, id)
+    NT-->>PS: Note
+    PS->>NT: getHistory(pb)
     NT->>NV: findByNote(pb, noteId)
-    NV->>PB: collection("note_versions").getList(1, 3, options)
-    PB-->>NV: records
-    NV-->>NT: NoteVersion[]
-    NT-->>C: NoteVersion[]
-    C->>NV: toObject()
-    C-->>D: { success: true, versions }
-    D->>D: Menampilkan panel "Versi sebelumnya (maks. 3)"
-    Note over Pengguna,PB: Memulihkan versi
-    Pengguna->>D: Menekan tombol "Pulihkan"
-    D->>D: restoreVersion(versionId)
-    D->>C: restoreVersion(formData)
-    C->>NT: findById(pb, userId, id)
-    NT-->>C: Note
-    C->>NT: restoreVersion(pb, userId, versionId, folderId, tagInput)
+    NV-->>NT: NoteVersion[] (maks. 3)
+    NT-->>PS: NoteVersion[]
+    PS->>NV: toObject()
+    NV-->>PS: NoteVersionData[]
+    end
+    rect rgb(245, 245, 245)
+    Note over PS,FD: Memulihkan versi
+    PS->>PS: restoreVersion(request)
+    PS->>NT: findById(pb, userId, id)
+    NT-->>PS: Note
+    PS->>NT: restoreVersion(pb, userId, versionId, folderId, tagInput)
     NT->>NV: findById(pb, noteId, versionId)
-    NV->>PB: collection("note_versions").getOne(versionId)
-    PB-->>NV: record
     NV-->>NT: NoteVersion
     NT->>NT: update(pb, userId, data, folderId, tagInput)
-    NT->>PB: collection("notes").update(id, data)
-    NT->>NV: createSnapshot(pb, noteId, title, desc)
-    NT->>NV: pruneOld(pb, noteId)
-    NT-->>C: selesai
-    C-->>D: { success: true }
-    D->>D: closeWithoutSaving()
-    D->>C: load()
+    NT->>TG: parseNames(input)
+    TG-->>NT: string[]
+    NT->>NT: resolveFolderId(pb, userId, folderId)
+    opt judul atau isi berbeda dari versi saat ini
+      NT->>NV: createSnapshot(pb, noteId, title, desc)
+      NV-->>NT: NoteVersion
+      NT->>NV: pruneOld(pb, noteId)
+      NV-->>NT: void
+    end
+    NT->>TG: syncForNote(pb, userId, noteId, names)
+    TG-->>NT: void
+    NT-->>PS: void
+    end
+    PS->>PS: load()
+    par
+      PS->>FD: findAllByUser(pb, userId)
+      FD-->>PS: Folder[]
+    and
+      PS->>TG: findAllByUser(pb, userId)
+      TG-->>PS: Tag[]
+    end
+    PS->>NT: findAllByUser(pb, userId, tags)
+    NT->>TG: findByUserGroupedByNote(pb, userId, tags)
+    TG-->>NT: Map
+    NT-->>PS: Note[]
+    PS->>NT: toObject()
+    NT-->>PS: NoteData[]
+    PS->>FD: toObject()
+    FD-->>PS: FolderData[]
+    PS->>TG: toObject()
+    TG-->>PS: TagData[]

@@ -5,25 +5,31 @@ config:
 ---
 sequenceDiagram
     autonumber
-    actor Pengguna as Pengguna
-    participant D as «boundary»<br/>NoteDialog<br/>note_dialog.svelte
-    participant C as «control»<br/>DashboardAction<br/>+page.server.ts
-    participant NT as «entity»<br/>Note
-    participant PB as «database»<br/>PocketBase
-    participant UI as «boundary»<br/>DashboardPage<br/>+page.svelte
-    Pengguna->>D: Menekan ikon "Hapus catatan"
-    D->>D: handleSubmit(event)
-    D->>C: delete(formData)
-    C->>NT: findById(pb, userId, id)
-    NT->>PB: collection("notes").getOne(id)
-    PB-->>NT: record
-    NT-->>C: Note
-    C->>NT: delete(pb)
-    NT->>PB: collection("notes").delete(id)
-    PB-->>NT: selesai
-    NT-->>C: selesai
-    C-->>D: { success: true }
-    D->>D: closeWithoutSaving()
-    D->>C: load()
-    C-->>UI: { note, folders, tags }
-    UI->>UI: Menghapus kartu catatan dari daftar
+    participant PS as +page.server.ts
+    participant NT as Note
+    participant FD as Folder
+    participant TG as Tag
+    Note over PS: Prasyarat: pengguna sudah login
+    PS->>PS: delete(request)
+    PS->>NT: findById(pb, userId, id)
+    NT-->>PS: Note
+    PS->>NT: delete(pb)
+    NT-->>PS: void
+    PS->>PS: load()
+    par
+      PS->>FD: findAllByUser(pb, userId)
+      FD-->>PS: Folder[]
+    and
+      PS->>TG: findAllByUser(pb, userId)
+      TG-->>PS: Tag[]
+    end
+    PS->>NT: findAllByUser(pb, userId, tags)
+    NT->>TG: findByUserGroupedByNote(pb, userId, tags)
+    TG-->>NT: Map
+    NT-->>PS: Note[]
+    PS->>NT: toObject()
+    NT-->>PS: NoteData[]
+    PS->>FD: toObject()
+    FD-->>PS: FolderData[]
+    PS->>TG: toObject()
+    TG-->>PS: TagData[]

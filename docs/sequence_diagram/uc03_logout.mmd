@@ -5,17 +5,8 @@ config:
 ---
 sequenceDiagram
     autonumber
-    actor Pengguna as Pengguna
-    participant UI as «boundary»<br/>Navbar<br/>navbar.svelte
-    participant C as «control»<br/>LogoutAction<br/>logout/+page.server.ts
-    participant US as «entity»<br/>User
-    participant PB as «database»<br/>PocketBase
-    Pengguna->>UI: Menekan avatar profil
-    UI->>UI: handleOpen()
-    Pengguna->>UI: Menekan tombol "Keluar"
-    UI->>C: default(formData)
-    C->>US: logout()
-    US->>PB: authStore.clear()
-    US->>US: cookies.delete(COOKIE_NAME)
-    US-->>C: selesai
-    C-->>UI: redirect(303, "/login")
+    participant PS as +page.server.ts
+    participant US as User
+    PS->>PS: default(request)
+    PS->>US: logout()
+    US-->>PS: void (sesi dihapus)

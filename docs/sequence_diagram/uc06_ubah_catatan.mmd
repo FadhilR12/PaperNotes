@@ -5,37 +5,50 @@ config:
 ---
 sequenceDiagram
     autonumber
-    actor Pengguna as Pengguna
-    participant UI as «boundary»<br/>DashboardPage<br/>+page.svelte
-    participant D as «boundary»<br/>NoteDialog<br/>note_dialog.svelte
-    participant C as «control»<br/>DashboardAction<br/>+page.server.ts
-    participant NT as «entity»<br/>Note
-    participant NV as «entity»<br/>NoteVersion
-    participant TG as «entity»<br/>Tag
-    participant PB as «database»<br/>PocketBase
-    Pengguna->>UI: Menekan kartu catatan
-    UI->>UI: openNote(note)
-    UI->>D: open(note, availableFolders)
-    Pengguna->>D: Mengubah judul, isi, folder, atau tag
-    Pengguna->>D: Menekan tombol "Tutup"
-    D->>D: close()
-    D->>C: update(formData)
-    C->>NT: findById(pb, userId, id)
-    NT->>PB: collection("notes").getOne(id)
-    PB-->>NT: record
-    NT-->>C: Note
-    C->>NT: update(pb, userId, data, folderId, tagInput)
+    participant PS as +page.server.ts
+    participant NT as Note
+    participant NV as NoteVersion
+    participant TG as Tag
+    participant FD as Folder
+    Note over PS: Prasyarat: pengguna sudah login
+    PS->>PS: update(request)
+    PS->>NT: findById(pb, userId, id)
+    NT-->>PS: Note
+    PS->>NT: update(pb, userId, data, folderId, tagInput)
     NT->>TG: parseNames(input)
-    NT->>PB: collection("notes").update(id, data)
-    NT->>NV: createSnapshot(pb, noteId, title, desc)
-    NV->>PB: collection("note_versions").create(data)
-    NT->>NV: pruneOld(pb, noteId)
-    NV->>PB: collection("note_versions").delete(id)
+    TG-->>NT: string[]
+    NT->>NT: resolveFolderId(pb, userId, folderId)
+    opt folder dipilih
+      NT->>FD: findById(pb, userId, id)
+      FD-->>NT: Folder
+    end
+    opt judul atau isi berubah
+      NT->>NV: createSnapshot(pb, noteId, title, desc)
+      NV-->>NT: NoteVersion
+      NT->>NV: pruneOld(pb, noteId)
+      NV-->>NT: void
+    end
     NT->>TG: syncForNote(pb, userId, noteId, names)
-    TG->>PB: collection("note_tags").create(data) / delete(id)
-    NT-->>C: selesai
-    C-->>D: { success: true }
-    D->>D: closeWithoutSaving()
-    D->>C: load()
-    C-->>UI: { note, folders, tags }
-    UI->>UI: Menampilkan catatan terbaru
+    opt ada tag yang dilepas
+      TG->>TG: deleteIfUnused(pb)
+    end
+    TG-->>NT: void
+    NT-->>PS: void
+    PS->>PS: load()
+    par
+      PS->>FD: findAllByUser(pb, userId)
+      FD-->>PS: Folder[]
+    and
+      PS->>TG: findAllByUser(pb, userId)
+      TG-->>PS: Tag[]
+    end
+    PS->>NT: findAllByUser(pb, userId, tags)
+    NT->>TG: findByUserGroupedByNote(pb, userId, tags)
+    TG-->>NT: Map
+    NT-->>PS: Note[]
+    PS->>NT: toObject()
+    NT-->>PS: NoteData[]
+    PS->>FD: toObject()
+    FD-->>PS: FolderData[]
+    PS->>TG: toObject()
+    TG-->>PS: TagData[]

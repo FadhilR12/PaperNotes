@@ -5,19 +5,27 @@ config:
 ---
 sequenceDiagram
     autonumber
-    actor Pengguna as Pengguna
-    participant N as «boundary»<br/>Navbar<br/>navbar.svelte
-    participant S as «boundary»<br/>SearchDialog<br/>search_dialog.svelte
-    participant D as «boundary»<br/>NoteDialog<br/>note_dialog.svelte
-    Pengguna->>N: Menekan tombol "Cari"
-    N->>S: open()
-    Pengguna->>S: Mengetik kata kunci
-    S->>S: Memfilter judul, isi, dan tag (filteredData)
-    alt hasil ditemukan
-      S->>S: Menampilkan daftar hasil
-      Pengguna->>S: Memilih salah satu catatan
-      S->>S: close()
-      S->>D: open(note, availableFolders)
-    else tidak ada hasil
-      S->>S: Menampilkan "Tidak ada catatan yang cocok."
+    participant PS as +page.server.ts
+    participant FD as Folder
+    participant TG as Tag
+    participant NT as Note
+    Note over PS: Prasyarat: pengguna sudah login
+    PS->>PS: load()
+    par
+      PS->>FD: findAllByUser(pb, userId)
+      FD-->>PS: Folder[]
+    and
+      PS->>TG: findAllByUser(pb, userId)
+      TG-->>PS: Tag[]
     end
+    PS->>NT: findAllByUser(pb, userId, tags)
+    NT->>TG: findByUserGroupedByNote(pb, userId, tags)
+    TG-->>NT: Map
+    NT-->>PS: Note[]
+    PS->>NT: toObject()
+    NT-->>PS: NoteData[]
+    PS->>FD: toObject()
+    FD-->>PS: FolderData[]
+    PS->>TG: toObject()
+    TG-->>PS: TagData[]
+    Note over PS,NT: Kata kunci dicocokkan dengan judul, isi, dan tag<br/>dari NoteData[] di atas (penyaringan di sisi klien)

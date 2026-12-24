@@ -5,35 +5,38 @@ config:
 ---
 sequenceDiagram
     autonumber
-    actor Pengguna as Pengguna
-    participant UI as «boundary»<br/>DashboardPage<br/>+page.svelte
-    participant C as «control»<br/>DashboardAction<br/>+page.server.ts
-    participant NT as «entity»<br/>Note
-    participant FD as «entity»<br/>Folder
-    participant TG as «entity»<br/>Tag
-    participant PB as «database»<br/>PocketBase
-    Pengguna->>UI: Menekan kolom "Tulis catatan..."
-    Pengguna->>UI: Mengisi judul, isi, folder, dan tag
-    Pengguna->>UI: Menekan tombol "Tutup"
-    UI->>UI: closeCapture()
-    UI->>C: create(formData)
-    C->>NT: create(pb, userId, data, folderId, tagInput)
+    participant PS as +page.server.ts
+    participant NT as Note
+    participant TG as Tag
+    participant FD as Folder
+    Note over PS: Prasyarat: pengguna sudah login
+    PS->>PS: create(request)
+    PS->>NT: create(pb, userId, data, folderId, tagInput)
     NT->>TG: parseNames(input)
-    TG-->>NT: names
+    TG-->>NT: string[]
     NT->>NT: resolveFolderId(pb, userId, folderId)
-    NT->>FD: findById(pb, userId, id)
-    FD-->>NT: Folder
-    NT->>PB: collection("notes").create(data)
-    PB-->>NT: record
+    opt folder dipilih
+      NT->>FD: findById(pb, userId, id)
+      FD-->>NT: Folder
+    end
     NT->>TG: syncForNote(pb, userId, noteId, names)
-    TG->>PB: collection("note_tags").create(data)
-    NT-->>C: Note
-    C-->>UI: { success: true }
-    UI->>C: load()
-    C->>FD: findAllByUser(pb, userId)
-    C->>TG: findAllByUser(pb, userId)
-    C->>NT: findAllByUser(pb, userId, tags)
-    NT-->>C: Note[]
-    C->>NT: toObject()
-    C-->>UI: { note, folders, tags }
-    UI->>UI: Menampilkan catatan baru di urutan teratas
+    TG-->>NT: void
+    NT-->>PS: Note
+    PS->>PS: load()
+    par
+      PS->>FD: findAllByUser(pb, userId)
+      FD-->>PS: Folder[]
+    and
+      PS->>TG: findAllByUser(pb, userId)
+      TG-->>PS: Tag[]
+    end
+    PS->>NT: findAllByUser(pb, userId, tags)
+    NT->>TG: findByUserGroupedByNote(pb, userId, tags)
+    TG-->>NT: Map
+    NT-->>PS: Note[]
+    PS->>NT: toObject()
+    NT-->>PS: NoteData[]
+    PS->>FD: toObject()
+    FD-->>PS: FolderData[]
+    PS->>TG: toObject()
+    TG-->>PS: TagData[]

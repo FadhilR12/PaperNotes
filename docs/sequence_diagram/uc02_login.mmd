@@ -5,31 +5,13 @@ config:
 ---
 sequenceDiagram
     autonumber
-    actor Pengguna as Pengguna
-    participant UI as «boundary»<br/>LoginPage<br/>login/+page.svelte
-    participant C as «control»<br/>LoginAction<br/>login/+page.server.ts
-    participant V as «control»<br/>userLoginSchema<br/>validation/user.ts
-    participant US as «entity»<br/>User
-    participant PB as «database»<br/>PocketBase
-    Pengguna->>UI: Mengisi email dan kata sandi
-    Pengguna->>UI: Menekan tombol "Masuk"
-    UI->>C: default(formData)
-    C->>V: safeParse(values)
-    V-->>C: result
-    alt validasi gagal
-      C-->>UI: fail(400, message, errors)
-      UI->>UI: Menampilkan pesan error
-    else validasi berhasil
-      C->>US: login(input)
-      US->>PB: collection("users").authWithPassword(email, password)
-      PB-->>US: token & record / ClientResponseError
-      alt kredensial benar
-        US->>US: saveSession()
-        US-->>C: AuthResult { success: true }
-        C-->>UI: redirect(303, "/")
-      else kredensial salah
-        US-->>C: AuthResult { reason: "invalid_creds" }
-        C-->>UI: fail(401, "Email atau kata sandi salah.")
-        UI->>UI: Menampilkan pesan error
-      end
+    participant PS as +page.server.ts
+    participant US as User
+    PS->>PS: default(request)
+    PS->>US: login(input)
+    alt email dan kata sandi benar
+      US->>US: saveSession()
+      US-->>PS: AuthResult { success: true }
+    else kredensial salah
+      US-->>PS: AuthResult { reason: "invalid_creds" }
     end
